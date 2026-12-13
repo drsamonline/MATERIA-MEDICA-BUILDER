@@ -4,7 +4,7 @@
 
 <!-- visual:start -->
 <p align="center">
-  <img src="assets/readme/card.svg" alt="MATERIA-MEDICA-BUILDER — Build your own materia medica and repertory — offline, private and yours to export." width="100%">
+  <img src="assets/readme/card.svg" alt="MATERIA-MEDICA-BUILDER: Build your own materia medica and repertory - offline, private and yours to export." width="100%">
 </p>
 <!-- visual:end -->
 
