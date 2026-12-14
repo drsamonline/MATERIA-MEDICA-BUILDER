@@ -25,3 +25,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Check every recorded path
         run: python3 tools/manifest.py check --all
+
+      # The search is the one thing in this app whose correctness cannot be seen
+      # by looking at it: an OR where an AND belongs still returns rows. The suite
+      # was mutation-tested three ways (OR semantics, exact-match-only, guard
+      # removed) and turns red for each.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: The repertory search
+        run: node tools/test-search.mjs

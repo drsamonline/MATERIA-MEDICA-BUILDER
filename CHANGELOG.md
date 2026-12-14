@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased — 2026-12-14
+
+**Search now reaches the rubrics — the content the app exists to hold.**
+
+P1-29 asked for "search and lift text out of the source books" across four readers. Three of
+the four already had it (`app-organon-reader` searches phrases across nine editions,
+`app-thermals` searches its quoted sentences through search-kit, `open-materia-medica` has
+`assets/search-core.js` with `tools/test-search.js` guarding it). This one did not: the Materia
+Medica tab filtered **remedy names** with `String.includes`, and nothing searched a symptom or a
+rubric at all. A repertory is read by its rubrics, so the one thing the app could not search was
+its own content.
+
+`js/search.mjs` — one ranked index over remedies, symptoms and rubrics, no dependencies, no DOM:
+
+- **Every word is required** (AND, not OR). UniRep shipped the opposite defect: `LIKE
+  '%burning pain%'` needs the words adjacent, so every two-word query returned 0 rows.
+- **A word may be a prefix**, so "anxi" finds "anxiety", ranked slightly below an exact hit.
+- **A stopword is dropped and the reply says so** — "fear of death" must not fail because a
+  rubric wrote "Fear, death", and a thin answer should be explained rather than mysterious.
+- **A one-character query is refused, not answered**: "no matches" would read as "this word is
+  not in your repertory", which is a different and false statement.
+- tf-idf with length normalisation, so the same word in a short rubric outranks the same word
+  buried in a long one.
+
+Wired into the Materia Medica tab: the search box now returns grouped **Remedies / Symptoms /
+Rubrics** with their chapter and graded-remedy count; a rubric opens its chapter in the
+Repertory tab, a symptom opens its remedy. `js/search.mjs` is in the service worker's cache list
+(`mmb-v7`), so it works offline like everything else here.
+
+`tools/test-search.mjs` — 27 assertions, and the suite was **mutation-tested three ways**: OR
+semantics → 2 failures, exact-match-only → crash, guard removed → 1 failure. Restored, 27/27.
+
 ## 1.2.0 — 2026-11-28
 
 - **Licence: PolyForm Perimeter 1.0.1.** Noncommercial 1.0.0 forbade the app's main use — a

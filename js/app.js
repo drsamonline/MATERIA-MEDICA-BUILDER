@@ -8,6 +8,7 @@ import { buildXLSX, buildPDF, buildHTML, buildSQLite, buildSQL, buildCSV, zip } 
 import { APP, MAKER, LICENCE, HOWTO, FAQ, DEDICATION } from "./docs.js";
 import { WORKFLOW, ARCHITECTURE, MARKING_SCALE } from "./diagrams.js";
 import { startTour } from "./tour.js";
+import * as MS from "./search.mjs";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -45,6 +46,14 @@ function gradeOptions(sel) {
 function remedyName(id) { const r = S.remedies.find(x => x.id === id); return r ? (r.name || r.abbrev) : ""; }
 function remedyAbbrev(id) { const r = S.remedies.find(x => x.id === id); return r ? (r.abbrev || r.name) : ""; }
 
+/* The search index is built once per reload and thrown away on the next one.
+ * Rebuilding it per keystroke would re-tokenise every rubric on every letter. */
+let SEARCH = null;
+function searchIndex() {
+  if (!SEARCH) SEARCH = MS.indexOf({ remedies: S.remedies, symptoms: S.symptoms, rubrics: S.rubrics, sections: S.sections });
+  return SEARCH;
+}
+
 /* ---------------- load / render ---------------- */
 async function reload() {
   [S.remedies, S.symptoms, S.sections, S.rubrics, S.cases] = await Promise.all([
@@ -54,6 +63,7 @@ async function reload() {
   S.sections.sort((a, b) => (a.order || 0) - (b.order || 0) || (a.id - b.id));
   S.author = await DB.getSetting("author", { ...DB.DEFAULT_AUTHOR });
   S.marking = await DB.getMarking();
+  SEARCH = null;   // the index is a view of the rows that were just loaded
   if (S.remSel == null && S.remedies.length) S.remSel = S.remedies[0].id;
   if (S.secSel == null && S.sections.length) S.secSel = S.sections[0].id;
 }
@@ -103,14 +113,51 @@ function renderDashboard() {
 
 /* ---------------- materia medica ---------------- */
 function renderMM() {
-  const q = S.remQuery.toLowerCase();
-  const list = S.remedies.filter(r => !q || (r.name + " " + (r.abbrev || "") + " " + (r.common_name || "")).toLowerCase().includes(q));
-  $("#rem-list").innerHTML = list.length ? list.map(r => {
-    const n = S.symptoms.filter(s => s.remedy_id === r.id).length;
-    return `<button class="list-item${r.id === S.remSel ? " sel" : ""}" data-rem="${r.id}">
-      <span class="li-title">${esc(r.name)}</span>
-      <span class="li-sub">${esc(r.abbrev || "")}${r.abbrev ? " · " : ""}${n} symptom${n === 1 ? "" : "s"}</span></button>`;
-  }).join("") : emptyState(`No remedies${q ? " match" : " yet — add one."}`, ICON.leaf);
+  const q = S.remQuery;
+  if (!q) {
+    $("#rem-list").innerHTML = S.remedies.length ? S.remedies.map(r => {
+      const n = S.symptoms.filter(s => s.remedy_id === r.id).length;
+      return `<button class="list-item${r.id === S.remSel ? " sel" : ""}" data-rem="${r.id}">
+        <span class="li-title">${esc(r.name)}</span>
+        <span class="li-sub">${esc(r.abbrev || "")}${r.abbrev ? " · " : ""}${n} symptom${n === 1 ? "" : "s"}</span></button>`;
+    }).join("") : emptyState("No remedies yet — add one.", ICON.leaf);
+    renderRemDetail();
+    return;
+  }
+
+  /* A query searches everything: remedies by name and common name, symptoms by
+   * their description, and rubrics — which the app could not search at all. */
+  const result = MS.query(searchIndex(), q, { limit: 60 });
+  if (result.reason) {
+    $("#rem-list").innerHTML = `<div class="list-note">${esc(result.reason)}</div>`;
+    renderRemDetail();
+    return;
+  }
+  const groups = [["remedy", "Remedies"], ["symptom", "Symptoms"], ["rubric", "Rubrics"]];
+  const dropped = result.dropped.length
+    ? `<div class="list-note">Ignored the common word${result.dropped.length === 1 ? "" : "s"} ${esc(result.dropped.join(", "))}.</div>`
+    : "";
+  const body = groups.map(([kind, title]) => {
+    const rows = result.hits.filter(h => h.kind === kind);
+    if (!rows.length) return "";
+    return `<div class="list-group">${title} <span class="muted small">(${rows.length})</span></div>` + rows.map(h => {
+      if (kind === "remedy") {
+        const n = S.symptoms.filter(s => s.remedy_id === h.id).length;
+        return `<button class="list-item${h.id === S.remSel ? " sel" : ""}" data-rem="${h.id}">
+          <span class="li-title">${esc(h.label)}</span>
+          <span class="li-sub">${esc(h.meta.abbrev || "")}${h.meta.abbrev ? " · " : ""}${n} symptom${n === 1 ? "" : "s"}</span></button>`;
+      }
+      if (kind === "symptom") {
+        return `<button class="list-item" data-rem="${h.meta.remedy_id}">
+          <span class="li-title">${esc(h.label)}</span>
+          <span class="li-sub">${esc(h.meta.remedy || "remedy")} · symptom</span></button>`;
+      }
+      return `<button class="list-item" data-rub-go="${h.id}" data-sec="${h.meta.section_id}">
+        <span class="li-title">${esc(h.label)}</span>
+        <span class="li-sub">${esc(h.meta.section || "chapter")} · rubric${h.meta.graded ? " · " + h.meta.graded + " graded" : ""}</span></button>`;
+    }).join("");
+  }).join("");
+  $("#rem-list").innerHTML = (dropped + body) || emptyState("Nothing matches that.", ICON.leaf);
   renderRemDetail();
 }
 function renderRemDetail() {
@@ -363,7 +410,12 @@ function bind() {
     S.remSel = id; await reload(); S.tab = "mm"; render();
     const inp = $('.detail-head ~ .form-grid input[data-field="name"]'); if (inp) inp.focus();
   });
-  $("#rem-list").addEventListener("click", e => { const b = e.target.closest("[data-rem]"); if (b) { S.remSel = Number(b.dataset.rem); renderMM(); } });
+  $("#rem-list").addEventListener("click", e => {
+    const rub = e.target.closest("[data-rub-go]");
+    if (rub) { S.secSel = Number(rub.dataset.sec); S.tab = "rep"; render(); return; }
+    const b = e.target.closest("[data-rem]");
+    if (b) { S.remSel = Number(b.dataset.rem); renderMM(); }
+  });
   $("#rem-detail").addEventListener("click", async e => {
     const del = e.target.closest("[data-rem-del]");
     if (del) { if (!confirm("Delete this remedy and its symptoms?")) return; const id = Number(del.dataset.remDel);

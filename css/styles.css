@@ -177,6 +177,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:15px;hei
 .list{display:flex;flex-direction:column;gap:5px}
 .list-item{position:relative;text-align:left;background:none;border:1px solid transparent;border-radius:var(--radius-sm);
   padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:var(--text);transition:.14s;font:inherit}
+/* Search results: a heading per kind, and the line that explains a thin answer. */
+.list-group{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding:10px 4px 4px}
+.list-group:first-child{padding-top:2px}
+.list-note{font-size:.8rem;color:var(--dim);padding:8px 6px;border-left:2px solid var(--line);margin:0 0 6px}
 .list-item:hover{background:var(--panel-2)}
 .list-item.sel{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%, transparent)}
 .list-item.sel::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--accent)}

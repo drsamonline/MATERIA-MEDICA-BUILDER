@@ -104,6 +104,7 @@ Open it in any modern browser, or install it (Chrome/Edge → install icon; iOS 
 |---|---|
 | **Materia Medica** | Remedies with name, abbreviation, common name, kingdom, family, source and notes. Add any number of symptoms to each, each with a chapter, grade and modalities. |
 | **Repertory** | Chapters (Mind, Head, Stomach…) → rubrics → graded remedies. Rubrics support a parent heading and a note. |
+| **Search** | One box over everything you have written: remedies by name and common name, symptoms by their description, and **rubrics by their text**. Every word you type is required, a partial word still finds the whole one, and a common word like *of* is ignored — and the app says it ignored it, so a short list is explained rather than mysterious. |
 | **Marking system** | Define the grading scale yourself. Four presets ship in, and you can edit any of them or add your own schemes. |
 | **Author & branding** | Your name, credentials, clinic, email, website, book title, edition, year, copyright line and licence — stamped into every PDF, HTML file and workbook you export. |
 | **Cases** | A private case logger: log a case, track the outcome (Cured / Improved / No Change / Aggravated / Suppressed) and review the history. |

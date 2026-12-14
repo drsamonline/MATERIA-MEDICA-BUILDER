@@ -3,10 +3,10 @@
   "locked": false,
   "files": {
     "README.md": {
-      "sha": "5763fa205bde52574c93ce1fffbfbad622069cca",
-      "producer": "audit-2026-11-10",
+      "sha": "edd14bb178e46e40723b244db6dbea5c9f1604c9",
+      "producer": "agent:P1-29-search",
       "class": "agent",
-      "at": "2026-11-10T13:39:52Z"
+      "at": "2026-12-14T15:08:57Z"
     },
     "docs/index.html": {
       "sha": "10fd5678f422ba00f4df1275791f7d4bf6365a5a",
@@ -25,7 +25,73 @@
       "producer": "gradle-9.9.2@2026-11-28",
       "class": "canonical",
       "at": "2026-11-28T11:54:53Z"
+    },
+    "js/search.mjs": {
+      "sha": "91c70129b39b290391c558467bb7d57daabba49d",
+      "producer": "agent:P1-29-search",
+      "class": "agent",
+      "at": "2026-12-14T15:08:37Z"
+    },
+    "tools/test-search.mjs": {
+      "sha": "6720492376d2ed9edf913c4087bc7948271ffcfe",
+      "producer": "agent:P1-29-search",
+      "class": "agent",
+      "at": "2026-12-14T15:08:37Z"
+    },
+    "js/app.js": {
+      "sha": "a0efa01a2a3f26613cf893708833853360e68f3b",
+      "producer": "agent:P1-29-search",
+      "class": "generated",
+      "at": "2026-12-14T15:08:37Z"
+    },
+    "css/styles.css": {
+      "sha": "a4af5092fb6f139508e1788e2d350210d4411892",
+      "producer": "agent:P1-29-search",
+      "class": "generated",
+      "at": "2026-12-14T15:08:37Z"
+    },
+    "sw.js": {
+      "sha": "28fcca6ac9b1a508bed53002ad01996b2f1835c3",
+      "producer": "agent:P1-29-search",
+      "class": "generated",
+      "at": "2026-12-14T15:08:37Z"
+    },
+    "docs/play/js/search.mjs": {
+      "sha": "91c70129b39b290391c558467bb7d57daabba49d",
+      "producer": "agent:P1-29-search",
+      "class": "generated",
+      "at": "2026-12-14T15:08:37Z"
+    },
+    "docs/play/js/app.js": {
+      "sha": "a0efa01a2a3f26613cf893708833853360e68f3b",
+      "producer": "agent:P1-29-search",
+      "class": "generated",
+      "at": "2026-12-14T15:08:37Z"
+    },
+    "docs/play/css/styles.css": {
+      "sha": "a4af5092fb6f139508e1788e2d350210d4411892",
+      "producer": "agent:P1-29-search",
+      "class": "generated",
+      "at": "2026-12-14T15:08:37Z"
+    },
+    "docs/play/sw.js": {
+      "sha": "28fcca6ac9b1a508bed53002ad01996b2f1835c3",
+      "producer": "agent:P1-29-search",
+      "class": "generated",
+      "at": "2026-12-14T15:08:37Z"
+    },
+    "CHANGELOG.md": {
+      "sha": "b299200a96ea6aa70ffd7517ca775c240d0fac49",
+      "producer": "agent:P1-29-search",
+      "class": "generated",
+      "at": "2026-12-14T15:08:53Z"
+    },
+    ".github/workflows/manifest-check.yml": {
+      "sha": "b01c6a2627da0cb5ae20fe434477ed03aa9fd903",
+      "producer": "agent:P1-29-search",
+      "class": "generated",
+      "at": "2026-12-14T15:09:01Z"
     }
   },
-  "updated": "2026-11-28T11:54:53Z"
+  "updated": "2026-12-14T15:09:01Z"
 }
