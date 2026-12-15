@@ -30,7 +30,7 @@ jobs:
       # by looking at it: an OR where an AND belongs still returns rows. The suite
       # was mutation-tested three ways (OR semantics, exact-match-only, guard
       # removed) and turns red for each.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
       - name: The repertory search
