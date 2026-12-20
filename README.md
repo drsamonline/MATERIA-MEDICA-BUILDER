@@ -269,3 +269,10 @@ No authentication, no cloud, no analytics, no external requests after load. Clea
 | My books | [Amazon author store](https://www.amazon.com/stores/author/B08ZT331LY/allbooks?ccs_id=aed72b9f-71d9-41dc-adee-e9368a317acc) |
 | More apps | [drsamonline.github.io](https://drsamonline.github.io/) |
 | Email | [sohilmomin2000@gmail.com](mailto:sohilmomin2000@gmail.com) |
+
+## Tests
+
+```
+node test-node.js
+27 passed, 0 failed
+```
